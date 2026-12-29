@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "tinyasr-gui-native",
+      "version": "0.1.0",
+      "path": "ext/tinyasr-gui-native",
+      "module": "tinyasr-gui-native"
+    }
+  ]
+}

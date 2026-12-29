@@ -1,0 +1,14 @@
+[package]
+name = "tinyasr-gui-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+nsh-core = "0.11.1"
+# 麦克风采集（Windows WASAPI 等）
+cpal = "0.16"
+# 本地逐文件下载的 tinyasr 源码（无模型），不走 git 克隆
+tinyasr = { path = "../../../tinyasr-src" }

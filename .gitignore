@@ -1,0 +1,14 @@
+# 模型二进制：用 gh api 单文件下载（见 tinyasr-gui/README.md），不进仓库
+tinyasr/*.tzf
+tinyasr/*.tzf.gz
+tinyasr/*.onnx
+tinyasr/*.onnx.gz
+
+# 构建产物（各子目录另有模板 .gitignore）
+**/target/
+**/.nsh/
+
+# 会话截图等临时产物
+ta-window*.png
+*.log
+.DS_Store
