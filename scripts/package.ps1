@@ -41,6 +41,12 @@ if ($Lang -eq 'all') {
         if (Test-Path $src) { Copy-Item $src $dest -Force }
     }
 }
+$licDir = Join-Path $outDir 'licenses'
+if (Test-Path $licDir) { Remove-Item $licDir -Recurse -Force }
+New-Item -ItemType Directory -Force $licDir | Out-Null
+Copy-Item (Join-Path $root 'LICENSE') (Join-Path $licDir 'MITNC-1.0.txt') -Force
+Copy-Item (Join-Path $root 'vendor/tinyasr/LICENSE') (Join-Path $licDir 'tinyasr-Apache-2.0.txt') -Force
+Copy-Item (Join-Path $root 'licenses/silero-vad-MIT.txt') $licDir -Force
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null

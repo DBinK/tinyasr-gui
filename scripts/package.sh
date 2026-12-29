@@ -35,6 +35,15 @@ copy_models() {
         done
     fi
 }
+
+copy_licenses() {
+    local dest="$1"
+    rm -rf "$dest"
+    mkdir -p "$dest"
+    cp "$root/LICENSE" "$dest/MITNC-1.0.txt"
+    cp "$root/vendor/tinyasr/LICENSE" "$dest/tinyasr-Apache-2.0.txt"
+    cp "$root/licenses/silero-vad-MIT.txt" "$dest/"
+}
 suffix=""
 [ "$scope" != "all" ] && suffix="-$scope"
 
@@ -44,12 +53,14 @@ case "$target" in
     windows)
         out="$root/.nsh/out/tinyasr-gui"
         copy_models "$out/models"
+        copy_licenses "$out/licenses"
         (cd "$out/.." && zip -qr "$dist/tinyasr-gui-windows$suffix.zip" tinyasr-gui)
         echo "packaged: $dist/tinyasr-gui-windows.zip"
         ;;
     linux)
         out="$root/.nsh/out/tinyasr-gui"
         copy_models "$out/models"
+        copy_licenses "$out/licenses"
         (cd "$out/.." && tar czf "$dist/tinyasr-gui-linux$suffix.tar.gz" tinyasr-gui)
         echo "packaged: $dist/tinyasr-gui-linux.tar.gz"
         ;;
@@ -57,6 +68,7 @@ case "$target" in
         appdir="$(echo "$root"/.nsh/out/*.app)"
         res="$appdir/Contents/Resources/models"
         copy_models "$res"
+        copy_licenses "$appdir/Contents/Resources/licenses"
         (cd "$root/.nsh/out" && ditto -c -k --keepParent "$(basename "$appdir")" "$dist/tinyasr-gui-macos$suffix.zip")
         echo "packaged: $dist/tinyasr-gui-macos.zip"
         ;;
