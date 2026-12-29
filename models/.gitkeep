@@ -1,0 +1,7 @@
+模型文件放这里（已被 .gitignore 排除，不进仓库）：
+zh.tzf / yue.tzf / silero_vad.onnx（解压后）
+
+下载方法（仓库根目录执行）：
+  pwsh:  scripts/download-models.ps1
+  bash:  scripts/download-models.sh
+来源：github.com/dkaraush/tinyasr 的 models/ 目录，单文件下载不克隆全仓。

@@ -41,23 +41,42 @@ fn model_file(lang: &str) -> &'static str {
     }
 }
 
-/// 找模型目录：环境变量 TINYASR_MODELS_DIR 优先，否则在当前目录附近找
-/// 第一个含 zh.tzf 的候选（应用目录的同级 ../tinyasr 或 ./tinyasr）。
+/// 目录是否可作模型目录：必须有 VAD，且至少含一种语言模型（单语言包只含其一）。
+fn has_models(dir: &PathBuf) -> bool {
+    dir.join("silero_vad.onnx").is_file()
+        && (dir.join("zh.tzf").is_file() || dir.join("yue.tzf").is_file())
+}
+
+/// 找模型目录，优先级：环境变量 TINYASR_MODELS_DIR → exe 同级 models/（分发包布局）
+/// → macOS .app 的 Contents/Resources/models/ → 当前目录附近的 models/（开发布局）。
 fn models_dir() -> Result<PathBuf, String> {
     if let Ok(dir) = std::env::var("TINYASR_MODELS_DIR") {
         return Ok(PathBuf::from(dir));
     }
-    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("models"));
+            candidates.push(dir.join("../Resources/models"));
+            candidates.push(dir.join("../models"));
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("../models"));
+        candidates.push(cwd.join("models"));
+        candidates.push(cwd.join("../../models"));
+    }
     let mut tried = Vec::new();
-    for cand in [cwd.join("../tinyasr"), cwd.join("tinyasr"), cwd.join("../../tinyasr")] {
+    for cand in candidates {
         tried.push(cand.display().to_string());
-        if cand.join("zh.tzf").is_file() && cand.join("silero_vad.onnx").is_file() {
+        if has_models(&cand) {
             return Ok(cand);
         }
     }
     Err(format!(
         "找不到模型目录（已解压的 zh.tzf/yue.tzf/silero_vad.onnx），试过: {}。\
-         先执行 gzip -dk tinyasr/*.gz，或设环境变量 TINYASR_MODELS_DIR 指向模型目录。",
+         先运行 scripts/download-models.ps1 或 scripts/download-models.sh 下载到 models/，\
+         或设环境变量 TINYASR_MODELS_DIR 指向模型目录。",
         tried.join(", ")
     ))
 }
@@ -653,5 +672,28 @@ mod tests {
         assert!((1595..=1600).contains(&tail.len()), "tail {}", tail.len());
         assert!(tail.iter().all(|s| (s - 0.25).abs() < 1e-6));
         assert!(inner.seconds > 0.09);
+    }
+}
+
+#[cfg(test)]
+mod model_dir_tests {
+    use super::*;
+
+    #[test]
+    fn has_models_accepts_single_language_dirs() {
+        let base = std::env::temp_dir().join(format!("ta-modeltest-{}", std::process::id()));
+        let mk = |name: &str, files: &[&str]| {
+            let d = base.join(name);
+            std::fs::create_dir_all(&d).unwrap();
+            for f in files {
+                std::fs::write(d.join(f), b"x").unwrap();
+            }
+            d
+        };
+        assert!(has_models(&mk("zh", &["zh.tzf", "silero_vad.onnx"])));
+        assert!(has_models(&mk("yue", &["yue.tzf", "silero_vad.onnx"])), "仅粤语包应被接受");
+        assert!(!has_models(&mk("novad", &["zh.tzf"])));
+        assert!(!has_models(&mk("empty", &[])));
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

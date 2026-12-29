@@ -249,7 +249,7 @@ function App() {
           ) : null}
 
           <Text class="text-xs tracking-widest text-muted-foreground">
-            {"16KHZ MONO · SILERO VAD · INT4 ZIPFORMER · MODELS ../TINYASR"}
+            {"16KHZ MONO · SILERO VAD · INT4 ZIPFORMER · MODELS ./MODELS"}
           </Text>
           </View>
         </View>

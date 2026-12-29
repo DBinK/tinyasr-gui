@@ -1,3 +1,0 @@
-模型文件（zh.tzf.gz / yue.tzf.gz / silero_vad.onnx.gz 及解压后的 .tzf/.onnx）从
-github.com/dkaraush/tinyasr 的 models/ 目录单文件下载到这里，不能进 git。
-下载命令见 ../tinyasr-gui/README.md。
