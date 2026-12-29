@@ -259,7 +259,7 @@ function App() {
 }
 
 mount(() => (
-  <Window id="main" defaultSize={{ width: 1040, height: 680 }}>
+  <Window id="main" defaultSize={{ width: 1040, height: 680 }} minSize={{ width: 600, height: 520 }}>
     {App}
   </Window>
 ));
